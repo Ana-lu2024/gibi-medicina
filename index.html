@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mini Gibi Digital — Medicina e Tecnologia</title>
+  <style>
+    :root{
+      --bg:#07111f;
+      --panel:#ffffff;
+      --ink:#0f172a;
+      --muted:#475569;
+      --line:#000000;
+      --cyan:#22d3ee;
+      --blue:#3b82f6;
+      --violet:#8b5cf6;
+      --pink:#ec4899;
+      --green:#22c55e;
+      --yellow:#fde047;
+      --orange:#fb923c;
+      --shadow:10px 10px 0 #000;
+      --radius:22px;
+    }
+    *{box-sizing:border-box}
+    html,body{margin:0;padding:0}
+    html{scroll-behavior:smooth}
+    body{
+      font-family: Arial, Helvetica, sans-serif;
+      background:
+        radial-gradient(circle at 10% 10%, rgba(34,211,238,.20), transparent 28%),
+        radial-gradient(circle at 90% 0%, rgba(139,92,246,.20), transparent 30%),
+        linear-gradient(180deg, #08111f 0%, #0b1730 55%, #08111f 100%);
+      color:#fff;
+      overflow-x:hidden;
+    }
+    img{max-width:100%;display:block}
+    .wrap{max-width:1200px;margin:auto;padding:22px}
+
+    .header{
+      background:rgba(255,255,255,.08);
+      border:1px solid rgba(255,255,255,.12);
+      border-radius:28px;
+      padding:22px;
+      backdrop-filter: blur(10px);
+      box-shadow:0 18px 60px rgba(0,0,0,.28);
+      margin-bottom:18px;
+      animation:fadeUp .8s ease;
+    }
+    .header h1{
+      margin:0;
+      font-size:clamp(30px,5vw,58px);
+      line-height:1;
+      text-transform:uppercase;
+      letter-spacing:.03em;
+    }
+    .header p{
+      margin:10px 0 0;
+      font-size:clamp(15px,1.7vw,21px);
+      line-height:1.5;
+      max-width:920px;
+      color:#dbeafe;
+    }
+
+    .comic{
+      background:#fff;
+      border:4px solid var(--line);
+      border-radius:28px;
+      overflow:hidden;
+      box-shadow:14px 14px 0 #000;
+      position:relative;
+    }
+    .page{
+      display:none;
+      position:relative;
+      min-height:900px;
+      padding:18px;
+      color:var(--ink);
+      overflow:hidden;
+      isolation:isolate;
+      padding-top: 80px;
+    }
+    .page.active{display:block;animation:pageEnter .55s ease}
+    .bg1{background:linear-gradient(135deg,var(--cyan),var(--blue),var(--green));}
+    .bg2{background:linear-gradient(135deg,var(--violet),var(--pink),var(--orange));}
+    .bg3{background:linear-gradient(135deg,var(--green),var(--cyan),var(--blue));}
+    .bg4{background:linear-gradient(135deg,var(--orange),#ef4444,var(--violet));}
+    .bg5{background:linear-gradient(135deg,#0ea5e9,#14b8a6,#22c55e);}
+
+    .gridfx{
+      position:absolute;inset:0;
+      background-image:linear-gradient(rgba(255,255,255,.22) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.22) 1px,transparent 1px);
+      background-size:26px 26px;
+      opacity:.35;pointer-events:none;
+    }
+    .bubble{
+      position:absolute;
+      background:#fff;
+      border:4px solid #000;
+      border-radius:999px;
+      padding:8px 14px;
+      font-size:12px;
+      font-weight:900;
+      text-transform:uppercase;
+      box-shadow:6px 6px 0 #000;
+      z-index:2;
+      animation:floatBadge 4s ease-in-out infinite;
+    }
+
+    
+    .bubble:nth-of-type(2){animation-delay:.4s}
+    .bubble:nth-of-type(3){animation-delay:.8s}
+    .bubble:nth-of-type(4){animation-delay:1.2s}
+    .stamp{
+      position:absolute;top:14px;right:14px;
+      background:var(--yellow);
+      border:4px solid #000;
+      border-radius:999px;
+      padding:9px 14px;
+      font-size:12px;
+      font-weight:900;
+      text-transform:uppercase;
+      box-shadow:6px 6px 0 #000;
+      z-index:2;
+    }
+    .card{
+      position:relative;
+      background:var(--panel);
+      border:4px solid #000;
+      border-radius:24px;
+      padding:16px;
+      box-shadow:var(--shadow);
+      z-index:1;
+      transition:transform .25s ease, box-shadow .25s ease;
+    }
+    .card:hover,.panel:hover,.mini-card:hover,.step:hover{
+      transform:translateY(-4px);
+    }
+    .title{
+      margin:0;
+      font-size:clamp(24px,3vw,46px);
+      line-height:1.02;
+      text-transform:uppercase;
+      font-weight:900;
+    }
+    .subtitle{
+      margin-top:8px;
+      font-size:clamp(14px,1.4vw,20px);
+      line-height:1.45;
+      font-weight:700;
+    }
+    .text{
+      margin-top:8px;
+      font-size:clamp(13px,1.1vw,18px);
+      line-height:1.55;
+      font-weight:700;
+      color:#1e293b;
+    }
+
+    .cover-main{display:grid;grid-template-columns:1.2fr .8fr;gap:16px;margin-top:52px}
+    .cover-side{display:grid;gap:14px}
+    .mini-card{
+      background:#fff;
+      border:4px solid #000;
+      border-radius:22px;
+      padding:14px;
+      box-shadow:8px 8px 0 #000;
+      min-height:150px;
+      transition:transform .25s ease;
+    }
+    .mini-card .icon{font-size:44px}
+    .mini-card h4{margin:8px 0 0;font-size:18px;text-transform:uppercase}
+    .mini-card p{margin:6px 0 0;font-size:13px;line-height:1.45;font-weight:700;color:#1e293b}
+
+    .gallery{
+      display:grid;
+      grid-template-columns:repeat(2,minmax(0,1fr));
+      gap:14px;
+      margin-top:14px;
+    }
+    .panel{
+      background:#fff;
+      border:4px solid #000;
+      border-radius:24px;
+      overflow:hidden;
+      box-shadow:8px 8px 0 #000;
+      transition:transform .25s ease;
+    }
+    .art{
+      min-height:180px;
+      display:grid;
+      place-items:center;
+      position:relative;
+      background:linear-gradient(135deg, rgba(255,255,255,.55), rgba(255,255,255,.2));
+      overflow:hidden;
+    }
+    .art .emoji{font-size:76px;z-index:1;animation:floatIcon 4s ease-in-out infinite}
+    .art .shape1,.art .shape2,.art .shape3{
+      position:absolute;border-radius:50%;opacity:.45;
+    }
+    .art .shape1{width:110px;height:110px;background:#93c5fd;top:18px;left:18px;animation:pulseBlob 5s ease-in-out infinite}
+    .art .shape2{width:90px;height:90px;background:#f9a8d4;bottom:12px;right:22px;animation:pulseBlob 6s ease-in-out infinite .5s}
+    .art .shape3{width:70px;height:70px;background:#86efac;top:38px;right:34px;animation:pulseBlob 4.6s ease-in-out infinite 1s}
+    .panel .copy{padding:14px;background:#fff}
+    .panel .copy h4{margin:0;font-size:18px;text-transform:uppercase}
+    .panel .copy p{margin:8px 0 0;font-size:14px;line-height:1.5;font-weight:700;color:#334155}
+
+    .flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:14px}
+    .step{
+      background:#fff;
+      border:4px solid #000;
+      border-radius:22px;
+      padding:12px;
+      box-shadow:8px 8px 0 #000;
+      transition:transform .25s ease;
+    }
+    .num{
+      width:34px;height:34px;border-radius:50%;display:grid;place-items:center;
+      border:3px solid #000;background:#fde047;font-weight:900;margin-bottom:8px;
+    }
+    .step h5{margin:0;font-size:16px;text-transform:uppercase}
+    .step p{margin:6px 0 0;font-size:13px;line-height:1.45;font-weight:700;color:#334155}
+
+    .controls{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:18px}
+    button{
+      border:4px solid #000;border-radius:18px;padding:12px 18px;font-weight:900;text-transform:uppercase;
+      cursor:pointer;box-shadow:6px 6px 0 #000;font-size:14px;background:#fff;
+      transition:transform .2s ease, box-shadow .2s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+    button:hover{transform:translateY(-2px)}
+    button:active{transform:translateY(1px);box-shadow:3px 3px 0 #000}
+    .prev{background:#f9a8d4}.next{background:#bef264}
+    .dots{display:flex;justify-content:center;gap:8px;margin-top:12px;flex-wrap:wrap}
+    .dots{margin-top: 30px;}
+    .dot{width:14px;height:14px;border-radius:50%;background:rgba(255,255,255,.3);border:2px solid #fff;transition:transform .2s ease, background .2s ease}
+    .dot.active{background:#67e8f9;transform:scale(1.1)}
+    .note{text-align:center;margin-top:14px;font-size:14px;opacity:.9}
+
+    @media(max-width:950px){
+      .wrap{padding:16px}
+      .cover-main{grid-template-columns:1fr}
+      .gallery{grid-template-columns:1fr}
+      .flow{grid-template-columns:repeat(2,minmax(0,1fr))}
+      .page{min-height:auto}
+      .bubble{
+        position:static;
+        display:inline-block;
+        margin:0 8px 8px 0;
+      }
+    }
+    @media(max-width:620px){
+      .wrap{padding:12px}
+      .header{padding:16px;border-radius:20px}
+      .comic{border-radius:20px;box-shadow:8px 8px 0 #000}
+      .page{padding:12px;min-height:auto}
+      .card,.panel,.mini-card,.step{border-width:3px;border-radius:18px;box-shadow:5px 5px 0 #000}
+      .gallery,.flow,.cover-side{gap:10px}
+      .flow{grid-template-columns:1fr}
+      .art{min-height:140px}
+      .art .emoji{font-size:58px}
+      .controls{position:sticky;bottom:10px;z-index:20;padding-top:8px}
+      .button{width:100%;max-width:220px;padding:12px 14px;border-width:3px}
+      .dots{margin-top:14px}
+      .bubble,.stamp{font-size:10px;padding:7px 10px}
+    }
+
+    @keyframes pageEnter{
+      from{opacity:0;transform:translateY(14px) scale(.99)}
+      to{opacity:1;transform:translateY(0) scale(1)}
+    }
+    @keyframes fadeUp{
+      from{opacity:0;transform:translateY(18px)}
+      to{opacity:1;transform:translateY(0)}
+    }
+    @keyframes floatIcon{
+      0%,100%{transform:translateY(0)}
+      50%{transform:translateY(-8px)}
+    }
+    @keyframes floatBadge{
+      0%,100%{transform:translateY(0)}
+      50%{transform:translateY(-5px)}
+    }
+    @keyframes pulseBlob{
+      0%,100%{transform:scale(1)}
+      50%{transform:scale(1.08)}
+    }
+
+    @media (prefers-reduced-motion: reduce){
+      *,*::before,*::after{animation:none !important;transition:none !important;scroll-behavior:auto !important}
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <section class="header">
+      <h1>Medicina e tecnologia</h1>
+      <p>Um mini-gibi institucional, visual e informativo, mostrando como a medicina contemporânea se conecta com inteligência artificial, dados, prontuários eletrônicos, simulação, telemedicina e apoio à decisão clínica.</p>
+    </section>
+
+    <div class="comic">
+      <section class="page bg1 active">
+        <div class="gridfx"></div>
+        <div class="stamp">Panfleto digital</div>
+        <div class="bubble" style="left:5%;top:3%;">Saúde digital</div>
+        <div class="bubble" style="left:18%;top:3%;">IA</div>
+        <div class="bubble" style="left:23%;top:3%;">Simulação</div>
+        <div class="bubble" style="left:34%;top:3%;">Dados</div>
+
+        <div class="cover-main">
+          <div class="card">
+            <h2 class="title">Medicina e tecnologia caminham juntas</h2>
+            <p class="subtitle">Hoje, o profissional de saúde atua em um ambiente cada vez mais conectado: prontuários eletrônicos, exames digitais, painéis de indicadores, sistemas de apoio ao diagnóstico e ferramentas de inteligência artificial já fazem parte da realidade de hospitais, ambulatórios, laboratórios e instituições de ensino.</p>
+            <p class="text">Neste material, a proposta é mostrar de forma clara e visual que tecnologia não afasta a medicina da sua essência humana. Ao contrário: quando bem utilizada, ela amplia segurança, organização, precisão e capacidade de cuidado.</p>
+            <p class="text">A integração entre medicina e tecnologia também transforma a forma como o cuidado é organizado. Sistemas digitais permitem que diferentes profissionais compartilhem informações em tempo real, favorecendo uma abordagem mais integrada e segura. Isso reduz falhas de comunicação, melhora a continuidade do tratamento e contribui para decisões clínicas mais consistentes. 
+                            Além disso, o acesso rápido a dados clínicos e exames facilita a identificação precoce de riscos, possibilitando intervenções mais ágeis e eficazes. Dessa forma, a tecnologia não apenas otimiza processos, mas também impacta diretamente na qualidade da assistência ao paciente.</p>
+          </div>
+          <div class="cover-side">
+            <div class="mini-card"><div class="icon">🩺</div><h4>Cuidado humano</h4><p>A tecnologia apoia o trabalho médico, mas a escuta, a ética e a decisão clínica continuam centrais.</p></div>
+            <div class="mini-card"><div class="icon">💻</div><h4>Ambiente digital</h4><p>O cuidado atual passa por sistemas, dados, integração de informação e leitura de exames em plataformas digitais.</p></div>
+          </div>
+        </div>
+
+        <div class="gallery">
+          <div class="panel">
+            <div class="art" style="background:linear-gradient(135deg,#dbeafe,#bfdbfe,#93c5fd)"><span class="shape1"></span><span class="shape2"></span><span class="shape3"></span><div class="emoji">🖥️</div></div>
+            <div class="copy"><h4>Prontuário eletrônico</h4><p>Organiza histórico, condutas, exames e evolução clínica, facilitando continuidade do cuidado e segurança da informação.</p></div>
+          </div>
+          <div class="panel">
+            <div class="art" style="background:linear-gradient(135deg,#dcfce7,#bbf7d0,#86efac)"><span class="shape1"></span><span class="shape2"></span><span class="shape3"></span><div class="emoji">🧠</div></div>
+            <div class="copy"><h4>Inteligência artificial</h4><p>Pode apoiar análise de padrões, leitura de exames e organização de dados, sempre como suporte e não como substituição do médico.</p></div>
+          </div>
+          <div class="panel">
+            <div class="art" style="background:linear-gradient(135deg,#fde68a,#fdba74,#fb7185)"><span class="shape1"></span><span class="shape2"></span><span class="shape3"></span><div class="emoji">🏥</div></div>
+            <div class="copy"><h4>Simulação clínica</h4><p>Treinos em ambiente controlado ajudam a desenvolver raciocínio, comunicação, segurança e tomada de decisão antes do contato real.</p></div>
+          </div>
+          <div class="panel">
+            <div class="art" style="background:linear-gradient(135deg,#e9d5ff,#c4b5fd,#a78bfa)"><span class="shape1"></span><span class="shape2"></span><span class="shape3"></span><div class="emoji">📊</div></div>
+            <div class="copy"><h4>Dados em saúde</h4><p>Indicadores e painéis permitem observar perfis assistenciais, riscos, resultados e oportunidades de melhoria no cuidado.</p></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="page bg2">
+        <div class="gridfx"></div>
+        <div class="stamp">Informação clínica</div>
+        <div class="card">
+          <h2 class="title">Dados, registros e continuidade do cuidado</h2>
+          <p class="subtitle">A medicina contemporânea depende cada vez mais da qualidade da informação. Dados organizados ajudam a reduzir falhas, acompanhar pacientes e sustentar decisões clínicas mais consistentes.</p>
+          <p class="text">O prontuário eletrônico permite reunir antecedentes, sinais, sintomas, resultados laboratoriais, imagens, prescrições e evolução. Isso melhora a comunicação entre equipes, facilita revisões de conduta e fortalece a segurança do paciente.</p>
+        </div>
+
+        <div class="gallery">
+          <div class="panel">
+            <div class="art" style="background:linear-gradient(135deg,#dbeafe,#bfdbfe,#93c5fd)"><span class="shape1"></span><span class="shape2"></span><span class="shape3"></span><div class="emoji">📁</div></div>
+            <div class="copy"><h4>Histórico integrado</h4><p>Com registros acessíveis, a equipe consegue entender melhor a trajetória clínica do paciente ao longo do tempo.</p></div>
+          </div>
+          <div class="panel">
+            <div class="art" style="background:linear-gradient(135deg,#cffafe,#a5f3fc,#67e8f9)"><span class="shape1"></span><span class="shape2"></span><span class="shape3"></span><div class="emoji">🔒</div></div>
+            <div class="copy"><h4>Segurança da informação</h4><p>A digitalização exige protocolos de acesso, proteção de dados, rastreabilidade e responsabilidade institucional.</p></div>
+          </div>
+          <div class="panel">
+            <div class="art" style="background:linear-gradient(135deg,#dcfce7,#bbf7d0,#86efac)"><span class="shape1"></span><span class="shape2"></span><span class="shape3"></span><div class="emoji">📈</div></div>
+            <div class="copy"><h4>Big data em saúde</h4><p>Grandes volumes de dados ajudam a identificar padrões populacionais, riscos e tendências assistenciais.</p></div>
+          </div>
+          <div class="panel">
+            <div class="art" style="background:linear-gradient(135deg,#fee2e2,#fecaca,#fca5a5)"><span class="shape1"></span><span class="shape2"></span><span class="shape3"></span><div class="emoji">🧪</div></div>
+            <div class="copy"><h4>Integração de exames</h4><p>Resultados laboratoriais e imagens digitais podem ser comparados com mais rapidez e precisão em sistemas integrados.</p></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="page bg3">
+        <div class="gridfx"></div>
+        <div class="stamp">Tecnologia aplicada</div>
+        <div class="card">
+          <h2 class="title">Onde tecnologia entra na prática médica?</h2>
+          <p class="subtitle">Ela aparece na interpretação de exames, na organização de fluxos, na comunicação entre equipes, no acompanhamento remoto e no apoio à decisão clínica.</p>
+        </div>
+
+        <div class="gallery">
+          <div class="panel">
+            <div class="art" style="background:linear-gradient(135deg,#e0e7ff,#c7d2fe,#a5b4fc)"><span class="shape1"></span><span class="shape2"></span><span class="shape3"></span><div class="emoji">🏥</div></div>
+            <div class="copy"><h4>Imagens médicas</h4><p>Sistemas computacionais podem auxiliar a leitura de achados em radiologia, tomografia, mamografia e outros exames.</p></div>
+          </div>
+          <div class="panel">
+            <div class="art" style="background:linear-gradient(135deg,#fef3c7,#fde68a,#fdba74)"><span class="shape1"></span><span class="shape2"></span><span class="shape3"></span><div class="emoji">📡</div></div>
+            <div class="copy"><h4>Telemedicina</h4><p>Ampliou acesso, acompanhamento e conexão entre profissionais, pacientes e instituições em diferentes contextos assistenciais.</p></div>
+          </div>
+          <div class="panel">
+            <div class="art" style="background:linear-gradient(135deg,#fce7f3,#fbcfe8,#f9a8d4)"><span class="shape1"></span><span class="shape2"></span><span class="shape3"></span><div class="emoji">🤖</div></div>
+            <div class="copy"><h4>IA como apoio</h4><p>A IA ajuda a filtrar dados, priorizar informações e sugerir relações, mas a interpretação clínica final continua humana.</p></div>
+          </div>
+          <div class="panel">
+            <div class="art" style="background:linear-gradient(135deg,#d1fae5,#a7f3d0,#6ee7b7)"><span class="shape1"></span><span class="shape2"></span><span class="shape3"></span><div class="emoji">⚕️</div></div>
+            <div class="copy"><h4>Apoio à decisão</h4><p>Ferramentas digitais podem organizar alertas, evidências e caminhos diagnósticos para tornar a conduta mais segura.</p></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="page bg4">
+        <div class="gridfx"></div>
+        <div class="stamp">Ensino médico</div>
+        <div class="card">
+          <h2 class="title">Formação médica: ciência, prática e inovação</h2>
+          <p class="subtitle">No ensino, tecnologia também transforma a aprendizagem. Simulação, bibliotecas digitais, recursos visuais, plataformas interativas e integração de dados ajudam o estudante a construir raciocínio clínico de maneira mais completa.</p>
+        </div>
+
+        <div class="flow">
+          <div class="step"><div class="num">1</div><h5>Observar</h5><p>Coletar sinais, sintomas, exames e contexto clínico com atenção.</p></div>
+          <div class="step"><div class="num">2</div><h5>Interpretar</h5><p>Relacionar dados e formular hipóteses diagnósticas consistentes.</p></div>
+          <div class="step"><div class="num">3</div><h5>Decidir</h5><p>Usar evidência, tecnologia e julgamento profissional para definir condutas.</p></div>
+          <div class="step"><div class="num">4</div><h5>Cuidar</h5><p>Aplicar a conduta com ética, comunicação e centralidade no paciente.</p></div>
+        </div>
+
+        <div class="gallery">
+          <div class="panel">
+            <div class="art" style="background:linear-gradient(135deg,#dbeafe,#bfdbfe,#93c5fd)"><span class="shape1"></span><span class="shape2"></span><span class="shape3"></span><div class="emoji">🎓</div></div>
+            <div class="copy"><h4>Aprender melhor</h4><p>Recursos digitais ajudam a revisar conteúdos, explorar casos clínicos e visualizar estruturas e processos complexos.</p></div>
+          </div>
+          <div class="panel">
+            <div class="art" style="background:linear-gradient(135deg,#ede9fe,#ddd6fe,#c4b5fd)"><span class="shape1"></span><span class="shape2"></span><span class="shape3"></span><div class="emoji">🏥</div></div>
+            <div class="copy"><h4>Treinar com segurança</h4><p>Simulação clínica e ambientes controlados reduzem insegurança e fortalecem habilidades práticas e comunicacionais.</p></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="page bg5">
+        <div class="gridfx"></div>
+        <div class="stamp">Mensagem final</div>
+        <div class="card">
+          <h2 class="title">Tecnologia não substitui o médico — amplia possibilidades</h2>
+          <p class="subtitle">O futuro da medicina não está em trocar o cuidado humano por máquinas, e sim em formar profissionais capazes de unir ciência, tecnologia, ética e sensibilidade clínica.</p>
+          <p class="text">Uma formação conectada com inovação prepara o estudante para um cenário em que dados, sistemas, inteligência artificial e saúde digital já fazem parte da realidade. O diferencial está em saber usar essas ferramentas com responsabilidade, pensamento crítico e compromisso com o paciente.</p>
+        </div>
+
+        <div class="gallery">
+          <div class="panel">
+            <div class="art" style="background:linear-gradient(135deg,#cffafe,#a5f3fc,#67e8f9)"><span class="shape1"></span><span class="shape2"></span><span class="shape3"></span><div class="emoji">🤝</div></div>
+            <div class="copy"><h4>Humanização</h4><p>A escuta, a empatia e a responsabilidade profissional permanecem insubstituíveis.</p></div>
+          </div>
+          <div class="panel">
+            <div class="art" style="background:linear-gradient(135deg,#d1fae5,#a7f3d0,#6ee7b7)"><span class="shape1"></span><span class="shape2"></span><span class="shape3"></span><div class="emoji">🚀</div></div>
+            <div class="copy"><h4>Futuro da formação</h4><p>Medicina e tecnologia caminham juntas porque o cuidado em saúde também está evoluindo junto com a sociedade.</p></div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <div class="dots">
+      <div class="dot active"></div>
+      <div class="dot"></div>
+      <div class="dot"></div>
+      <div class="dot"></div>
+      <div class="dot"></div>
+    </div>
+
+    <div class="controls">
+      <button class="prev" onclick="changePage(-1)">Voltar</button>
+      <button class="next" onclick="changePage(1)">Próximo</button>
+    </div>
+
+    <div class="note">UNIVERSIDADE DE MOGI DAS CRUZES</div>
+  </div>
+
+  <script>
+    const pages = document.querySelectorAll('.page');
+    const dots = document.querySelectorAll('.dot');
+    let current = localStorage.getItem('paginaAtual')
+      ? parseInt(localStorage.getItem('paginaAtual'), 10)
+      : 0;
+
+    if (Number.isNaN(current) || current < 0 || current >= pages.length) {
+      current = 0;
+    }
+
+    function renderPage(){
+      pages.forEach((page, i) => page.classList.toggle('active', i === current));
+      dots.forEach((dot, i) => dot.classList.toggle('active', i === current));
+      localStorage.setItem('paginaAtual', current);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function changePage(direction){
+      current += direction;
+      if(current < 0) current = 0;
+      if(current > pages.length - 1) current = pages.length - 1;
+      renderPage();
+    }
+
+    function goToFirstPage(){
+      current = 0;
+      renderPage();
+    }
+
+    let startX = 0;
+    let startY = 0;
+
+    document.addEventListener('touchstart', e => {
+      startX = e.touches[0].clientX;
+      startY = e.touches[0].clientY;
+    }, { passive: true });
+
+    document.addEventListener('touchend', e => {
+      const endX = e.changedTouches[0].clientX;
+      const endY = e.changedTouches[0].clientY;
+      const diffX = startX - endX;
+      const diffY = startY - endY;
+
+      if (Math.abs(diffX) > 50 && Math.abs(diffX) > Math.abs(diffY)) {
+        if (diffX > 0) changePage(1);
+        else changePage(-1);
+      }
+    }, { passive: true });
+
+    dots.forEach((dot, i) => {
+      dot.style.cursor = 'pointer';
+      dot.addEventListener('click', () => {
+        current = i;
+        renderPage();
+      });
+    });
+
+    document.addEventListener('keydown', e => {
+      if (e.key === 'ArrowRight') changePage(1);
+      if (e.key === 'ArrowLeft') changePage(-1);
+      if (e.key === 'Home') goToFirstPage();
+    });
+
+    renderPage();
+  </script>
+</body>
+</html>
+
